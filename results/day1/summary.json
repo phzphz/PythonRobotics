@@ -1,0 +1,30 @@
+{
+  "commit": "ef64608ceb0012f2a0b3d532fddc80243e807cfa",
+  "python": "3.13.1",
+  "os": "Windows",
+  "numpy": "2.3.4",
+  "scipy": "1.17.1",
+  "matplotlib": "3.10.7",
+  "runs": {
+    "pure_pursuit": {
+      "steps": 404,
+      "simulation_s": 40.4,
+      "dt_s": 0.1,
+      "target_kmh": 10.0,
+      "final_kmh": 10.0,
+      "target_index": 99,
+      "last_index": 99,
+      "rear_to_endpoint_m": 4.259149
+    },
+    "stanley_control": {
+      "steps": 273,
+      "simulation_s": 27.3,
+      "dt_s": 0.1,
+      "target_kmh": 30.0,
+      "final_kmh": 30.0,
+      "target_index": 2033,
+      "last_index": 2033,
+      "rear_to_endpoint_m": 1.733811
+    }
+  }
+}

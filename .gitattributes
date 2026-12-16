@@ -1,0 +1,3 @@
+# Preserve the exact bytes of the pinned upstream files on Windows.
+third_party/PythonRobotics/** -text
+*.csv text eol=lf
