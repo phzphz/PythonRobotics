@@ -130,16 +130,19 @@ def main():
               "numpy": np.__version__, "scipy": scipy.__version__,
               "matplotlib": matplotlib.__version__, "runs": {}}
     for name, (states, route, info) in runs.items():
-        np.savetxt(OUTPUT / f"{name}.csv", states, delimiter=",", fmt="%.10f",
-                   header="time_s,state_x_m,state_y_m,yaw_rad,speed_m_s,rear_x_m,rear_y_m", comments="")
-        np.savetxt(OUTPUT / f"{name}_route.csv", route, delimiter=",", fmt="%.10f",
-                   header="x_m,y_m", comments="")
+        with (OUTPUT / f"{name}.csv").open("w", encoding="utf-8", newline="\n") as out:
+            np.savetxt(out, states, delimiter=",", fmt="%.10f", comments="",
+                       header="time_s,state_x_m,state_y_m,yaw_rad,speed_m_s,rear_x_m,rear_y_m")
+        with (OUTPUT / f"{name}_route.csv").open("w", encoding="utf-8", newline="\n") as out:
+            np.savetxt(out, route, delimiter=",", fmt="%.10f", header="x_m,y_m", comments="")
         report["runs"][name] = info
         print(f"{name}: {info['steps']} steps, {info['simulation_s']} s, "
               f"target {info['target_index']}/{info['last_index']}, "
               f"rear axle {info['rear_to_endpoint_m']:.3f} m from route end")
     draw(runs)
-    (OUTPUT / "summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (OUTPUT / "summary.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":
