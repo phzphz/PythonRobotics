@@ -1,59 +1,36 @@
-# Comparing Pure Pursuit and Stanley for vehicle path tracking
+# Path tracking with Pure Pursuit and Stanley
 
-How do tracking accuracy and steering smoothness change as speed rises from 3 to 6 m/s on the same road?
+**Haozhe Peng** · [@phzphz](https://github.com/phzphz) · [Commit history](https://github.com/phzphz/PythonRobotics/commits/main/?author=phzphz) · [中文实验报告](docs/day2.zh-CN.md)
 
-**Day 2** checks whether both controllers can bring the same simulated vehicle back to a straight line. All six checks passed at 3 m/s. The paired benchmark on three curved roads is scheduled for Days 3 and 4.
+In a Python simulation at 3 m/s, the car started one metre to the left of a straight path. With Pure Pursuit, it overshot the centreline by **6.56 cm** and settled within 5 cm of the line in **2.8 s**. With Stanley, it took **7.2 s** to settle and never crossed the line.
 
-[五天实验方案](docs/plan.zh-CN.md) · [第 1 天示例复跑](docs/day1.zh-CN.md) · [第 2 天直线纠偏与读图练习](docs/day2.zh-CN.md)
+![Rear axle offset from a one-metre left start. Pure Pursuit crosses the centreline and settles at 2.8 seconds. Stanley approaches it without crossing and settles at 7.2 seconds.](docs/recovery.png)
 
-## Set up the environment
+[Six runs](results/day2/summary.csv) · [Steering and position data](results/day2/frames.csv) · [Full comparison](results/day2/straight.png) · [Model and controllers](tracking.py)
 
-Run in PowerShell from the project root. The tested environment is CPython 3.13.1 on Windows x64. For a fresh checkout, create a local virtual environment and install the pinned dependencies once.
+## Recovery from a lateral offset
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip check
-```
+Pure Pursuit first entered the 5 cm band at 1.6 s. At that instant the car was still pointing 5.86° to the right. It left the band on the far side before returning. The settling time records the first sample after which the rear axle stayed inside the band for the rest of the run.
 
-## Day 2 · Straight-line recovery
+| One metre left of centre | Pure Pursuit | Stanley |
+|---|---:|---:|
+| Initial steering request | 47.63° right | 9.46° right |
+| Applied steering | 30.00° right | 9.46° right |
+| First entry into the band | 1.6 s | 7.2 s |
+| Time to settle | 2.8 s | 7.2 s |
 
-Run the six cases and check the model and controllers from the project root.
+Both controllers produced mirror-image paths from the right and held a centred start without steering. All six runs met the finish and alignment criteria.
 
-```powershell
-.\.venv\Scripts\python.exe .\run_day2.py
-.\.venv\Scripts\python.exe -m unittest -v
-```
+## Experimental design
 
-Both controllers use [one rear-axle kinematic bicycle model](tracking.py) with a 2.9 m wheelbase, a 0.1 s step and a ±30° front-wheel steering limit. The rear axle starts 1 m left of the road, on the centreline or 1 m right, with zero heading error. Each run ends when the rear axle crosses the 36 m finish line or the 18 s time budget expires. A pass requires a crossing within 0.5 m of the centre, correct initial steering and a final two seconds within ±5 cm and ±1°. Centred runs must stay aligned throughout.
+The [original PythonRobotics examples](docs/day1.zh-CN.md) use different roads, target speeds and steering limits. In both runs, the simulation stopped when the controller selected the last waypoint. The rear axle was still 4.26 m from the endpoint for Pure Pursuit and 1.73 m away for Stanley.
 
-![Rear offsets for all six runs, with a close view of settling and applied steering for the left start](results/day2/straight.png)
+In the [shared experiment](run_day2.py), both controllers drive the same kinematic bicycle model along a 36 m straight road. The wheelbase is 2.9 m, the time step is 0.1 s and steering is limited to ±30°. Pure Pursuit aims at a point 2.3 m from the rear axle. Stanley combines heading error with displacement at the front axle. The rear axle determines both lateral offset and the instant the vehicle crosses the finish line.
 
-With a 1 m offset, Pure Pursuit first entered the 5 cm band at 1.6 s, overshot the line by up to 6.56 cm and stayed in the band from 2.8 s. Stanley stayed on its starting side and entered the band at 7.2 s. Both held a centred start. These results describe one straight road at a single speed with the initial controller settings.
+The results apply to this speed and these [controller settings](results/day2/config.json). A [separate study](docs/plan.zh-CN.md) will compare both controllers at 3 and 6 m/s on a circular arc, an S-bend and successive lane changes.
 
-Inspect the [settings](results/day2/config.json), [per-step records](results/day2/frames.csv) and [six outcomes](results/day2/summary.csv). Positive lateral offset and steering point left. Each command applies from its timestamp until the next record. The last row of each run contains the state at termination. The [plotting script](plot_day2.py) reads the exported data.
+## Reproducibility and sources
 
-## Day 1 · Original examples
+[Reproduction notes](docs/reproduction.md) · [Model and controller tests](test_day2.py) · [Original example trajectories](results/day1/overview.png)
 
-Run both demos without opening GUI windows. Their roads, initial conditions and steering limits differ, so the two demos cannot establish which controller performs better.
-
-```powershell
-.\.venv\Scripts\python.exe .\run_day1.py
-```
-
-The runner checks the source files against [SHA-256 hashes](third_party/source.json), runs each original `main()` with animation disabled, and reads the simulation history on return. It checks that the final target was selected within the time limit and that all samples are finite. It replaces the six generated files in [results/day1](results/day1/) on each run.
-
-| Demo | Target speed | Updates | Simulated time | Final selected index, zero-based |
-|---|---:|---:|---:|---:|
-| Pure Pursuit | 10 km/h | 404 | 40.4 s | 99 of 99 |
-| Stanley | 30 km/h | 273 | 27.3 s | 2033 of 2033 |
-
-![Example rear axle paths and speed histories](results/day1/overview.png)
-
-The state CSVs include the initial sample. Coordinates are in metres, speed in m/s, time in seconds and yaw in radians. The route CSVs preserve the reference points. The [run summary](results/day1/summary.json) gives the final straight-line distance from the rear axle to the route endpoint. This distance cannot measure tracking accuracy along the route.
-
-## Source and scope
-
-The two demos, the spline and angle helpers and the [MIT license](third_party/PythonRobotics/LICENSE) are unchanged files from [Atsushi Sakai and contributors, PythonRobotics at ef64608](https://github.com/AtsushiSakai/PythonRobotics/tree/ef64608ceb0012f2a0b3d532fddc80243e807cfa). The Day 2 implementation uses the same steering principles with continuous targets on the line, a shared vehicle and a common stopping rule. This project also adds the experiments, tests, exported histories and plots.
-
-This personal learning project lives at [phzphz/PythonRobotics](https://github.com/phzphz/PythonRobotics). Its GitHub account is `phzphz` and its project purpose is `personal-learning`.
+[phzphz/PythonRobotics](https://github.com/phzphz/PythonRobotics) builds on [PythonRobotics by Atsushi Sakai and contributors](https://github.com/AtsushiSakai/PythonRobotics/tree/ef64608ceb0012f2a0b3d532fddc80243e807cfa) with a shared vehicle model, a common finish line and tests for both controllers. The [source manifest](third_party/source.json) lists the original examples and supporting modules distributed under the [upstream MIT licence](third_party/PythonRobotics/LICENSE).

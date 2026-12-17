@@ -1,4 +1,4 @@
-# Days 1 and 2, CPython 3.13.1 (Windows x64)
+# CPython 3.13.1 (Windows x64)
 contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.69.1

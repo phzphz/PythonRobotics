@@ -4,5 +4,5 @@ __pycache__/
 .env
 .env.*
 .codex/
-# Local handover includes personal application plans.
+# Local project notes
 PythonRobotics_一周项目交接.txt
