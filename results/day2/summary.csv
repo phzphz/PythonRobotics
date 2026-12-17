@@ -1,0 +1,7 @@
+controller,offset_m,status,passed,steps,finish_s,first_command_deg,first_applied_deg,limited_steps,first_entry_s,settled_s,peak_overshoot_m,crossings,final_y_m,tail_max_abs_y_m,tail_max_abs_yaw_deg
+pure_pursuit,1.0,finished,True,121,12.0408506123,-47.6330274593,-30.0,4,1.6,2.8,0.0655915266,1,-9.43e-08,1.2648e-06,9.72881e-05
+pure_pursuit,0.0,finished,True,120,12.0,0.0,0.0,0,0.0,0.0,0.0,0,0.0,0.0,0.0
+pure_pursuit,-1.0,finished,True,121,12.0408506123,47.6330274593,30.0,4,1.6,2.8,0.0655915266,1,9.43e-08,1.2648e-06,9.72881e-05
+stanley,1.0,finished,True,121,12.0096758274,-9.462322208,-9.462322208,0,7.2,7.2,0.0,0,0.0041271054,0.0109791824,0.1046763743
+stanley,0.0,finished,True,120,12.0,0.0,0.0,0,0.0,0.0,0.0,0,0.0,0.0,0.0
+stanley,-1.0,finished,True,121,12.0096758274,9.462322208,9.462322208,0,7.2,7.2,0.0,0,-0.0041271054,0.0109791824,0.1046763743
