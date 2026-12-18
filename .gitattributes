@@ -3,3 +3,5 @@ third_party/PythonRobotics/** -text
 *.csv text eol=lf
 results/day1/summary.json text eol=lf
 results/day2/config.json text eol=lf
+results/day3/*.json text eol=lf
+bend_study.json text eol=lf

@@ -59,4 +59,4 @@ y_{k+1} &= y_k + v\sin(\psi_k)\,\Delta t \\
 
 这组结果对应固定车速和特定参数。模型忽略了轮胎侧滑和转向执行器延迟。不同车速下的弯道表现仍需单独测量。
 
-[实验参数](../results/day2/config.json) · [绘图程序](../plot_day2.py) · [弯道实验设计](plan.zh-CN.md) · [原始示例](day1.zh-CN.md) · [运行环境](reproduction.md)
+[实验参数](../results/day2/config.json) · [绘图程序](../plot_day2.py) · [弯道实验结果](plan.zh-CN.md) · [原始示例](day1.zh-CN.md) · [运行环境](reproduction.md)
