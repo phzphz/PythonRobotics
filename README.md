@@ -4,20 +4,31 @@
 
 A Python simulation compares two steering controllers on the same kinematic bicycle model. In all six pairs of runs on bends, **Pure Pursuit had a lower root mean square error (RMSE) at the rear axle** and **Stanley had a lower mean absolute steering rate**. All 12 runs finished. The largest offset at the finish line was 4.55 cm.
 
-## Tracking through bends
+![Rear axle error, steering rate and steering change per metre for both controllers on all three roads at 3 and 6 m/s.](results/day4/overview.png)
 
-![Three reference paths and two plots of the S-bend at 6 m/s. Both controllers reverse steering near 36 m, but the rear axle errors differ.](results/day3/roads.png)
+[Paired results](results/day4/pairs.csv) · [Speed effects](results/day4/speed_effects.csv) · [All 12 runs](results/day3/summary.csv) · [Raw trajectories](results/day3/frames/) · [Reproduction notes](docs/reproduction.md)
 
-On the S-bend at 6 m/s, both controllers switched from left to right steering at the **6.0 s** sample. At that instant, the rear axle was 0.54 cm to the right of the path with Pure Pursuit and 7.61 cm to the right with Stanley. The 0.1 s control interval limits the timing comparison.
+## What changes at twice the speed?
 
-| S-bend | Rear axle RMSE at 3 m/s | Rear axle RMSE at 6 m/s | Mean absolute steering rate at 6 m/s |
-|---|---:|---:|---:|
-| Pure Pursuit | 0.75 cm | 1.82 cm | 3.55°/s |
-| Stanley | 11.06 cm | 7.78 cm | 3.39°/s |
+On successive lane changes, the mean absolute steering rate rose from **5.30 to 11.15°/s** for Pure Pursuit and from **3.37 to 6.93°/s** for Stanley. The car also covered twice as much ground per second. Per metre travelled, steering change increased by just **5.28%** and **2.72%**, respectively.
 
-The size of the speed effect depends on how the model advances between commands. With forward Euler, Stanley’s RMSE fell by 3.28 cm on the faster S-bend run. Integrating the motion along a circular arc at the same control interval reduced that difference to 1.30 cm.
+| Road | Pure Pursuit rear RMSE at 3 → 6 m/s | Stanley rear RMSE at 3 → 6 m/s |
+|---|---:|---:|
+| [Circular arc](results/day4/arc.png) | 0.87 → 2.10 cm | 12.43 → 7.03 cm |
+| [S-bend](results/day4/s_bend.png) | 0.75 → 1.82 cm | 11.06 → 7.78 cm |
+| [Lane changes](results/day4/lane_changes.png) | 0.86 → 2.06 cm | 10.84 → 8.73 cm |
 
-[All 12 runs](results/day3/summary.csv) · [Trajectories](results/day3/frames/) · [Road geometry](results/day3/geometry.csv) · [Controller selection](results/day3/practice.csv) · [Sensitivity checks](results/day3/sensitivity.csv)
+The three plots overlay the reference path and rear axle trajectories at their true scale. Signed offsets and applied front wheel angles share a distance axis below each map. On the [S-bend at 6 m/s](results/day3/roads.png), both controllers first steered right at the 6.0 s sample. Their rear axles were already 0.54 cm and 7.61 cm to the right of the path, respectively.
+
+The measured speed effect depends on how the model advances between commands. With forward Euler, Stanley’s S-bend RMSE fell by 3.28 cm at the higher speed. [Integrating the motion along a circular arc](results/day3/sensitivity.csv) at the same 0.1 s control interval reduced that difference to 1.30 cm.
+
+## Where tracking error is measured
+
+The front and rear axles follow different radii through a turn. Pure Pursuit selects a target from the rear axle. Stanley uses the front axle to measure displacement. In the middle third of the 90° turn at 3 m/s, Pure Pursuit had the smaller **rear** axle RMSE (1.30 vs 19.92 cm). Stanley had the smaller **front** axle RMSE (5.43 vs 26.21 cm).
+
+![Mean signed offsets on the central third of the circular arc. The rear axle is closer to the reference for Pure Pursuit, and the front axle is closer for Stanley.](results/day4/arc_axles.png)
+
+The [axle comparison](results/day4/arc_axles.csv) uses the same timestamps for both axles within each run. The chart shows the direction of the mean offset. All six full runs per controller use rear axle RMSE for scoring.
 
 ## Recovery from a lateral offset
 
@@ -44,10 +55,10 @@ The [original PythonRobotics examples](docs/day1.zh-CN.md) use different roads, 
 
 Both studies use a 2.9 m wheelbase, a 0.1 s time step and a ±30° steering limit. Pure Pursuit aims at a point ahead of the rear axle. Stanley combines heading error with displacement at the front axle. Both runs in each pair use the rear axle to measure tracking error and detect the finish.
 
-The [36 m straight](run_day2.py) uses a [fixed 2.3 m lookahead](results/day2/config.json) at 3 m/s. The [bend study](run_day3.py) uses a separate practice road to select one setting per controller across both speeds. The [locked settings](bend_study.json) give a lookahead of 1.3 m at 3 m/s and 1.6 m at 6 m/s, and a Stanley gain of 0.5 s⁻¹. Both selections fell at the lower end of their candidate ranges. The findings apply to these roads, speeds, settings and rear axle scoring rule.
+The [36 m straight](run_day2.py) uses a [fixed 2.3 m lookahead](results/day2/config.json) at 3 m/s. The [bend study](run_day3.py) uses a [separate practice road](results/day3/practice.csv) to select one setting per controller across both speeds. The [locked settings](bend_study.json) give a lookahead of 1.3 m at 3 m/s and 1.6 m at 6 m/s, and a Stanley gain of 0.5 s⁻¹. Both selections fell at the lower end of their candidate ranges. The findings apply to these roads, speeds, settings and rear axle scoring rule.
 
 ## Reproducibility and sources
 
-[Reproduction notes](docs/reproduction.md) · [Model tests](test_day2.py) · [Bend tests](test_day3.py) · [Original example trajectories](results/day1/overview.png)
+[Study runner](run_study.py) · [Comparison code](compare_bends.py) · [Model tests](test_day2.py) · [Bend tests](test_day3.py) · [Comparison tests](test_day4.py) · [Original example trajectories](results/day1/overview.png)
 
 [phzphz/PythonRobotics](https://github.com/phzphz/PythonRobotics) builds on [PythonRobotics by Atsushi Sakai and contributors](https://github.com/AtsushiSakai/PythonRobotics/tree/ef64608ceb0012f2a0b3d532fddc80243e807cfa) with a shared vehicle model, a common finish line and tests for both controllers. The [source manifest](third_party/source.json) lists the original examples and supporting modules distributed under the [upstream MIT licence](third_party/PythonRobotics/LICENSE).

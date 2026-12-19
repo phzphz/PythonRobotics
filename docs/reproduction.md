@@ -14,11 +14,29 @@ py -3.13 -m venv .venv
 
 ## Bend experiments
 
+The [study runner](../run_study.py) reproduces calibration, all 12 trials, the three road plots, the comparison tables and the 36 sensitivity checks in one command. It regenerates the published files in [results/day3](../results/day3/) and [results/day4](../results/day4/).
+
 ```powershell
-.\.venv\Scripts\python.exe .\run_day3.py
-.\.venv\Scripts\python.exe .\sensitivity.py
+.\.venv\Scripts\python.exe .\run_study.py
+```
+
+The [analysis](../compare_bends.py) pairs completed runs by road and speed. It checks the locked settings, timestamps, starting pose and finish progress, then recalculates the error and steering metrics from the frame records. Duplicate, missing or incomplete runs stop the comparison.
+
+| Comparison output | Measurement |
+|---|---|
+| [pairs.csv](../results/day4/pairs.csv) and [overview.png](../results/day4/overview.png) | Six pairs of full runs. The CSV also records each signed offset of greatest magnitude and its position along the path. |
+| [speed_effects.csv](../results/day4/speed_effects.csv) | Values at 3 and 6 m/s and the difference, calculated as high speed minus low speed. Steering change per metre divides the mean absolute rate by speed. |
+| [Circular arc](../results/day4/arc.png), [S-bend](../results/day4/s_bend.png) and [lane changes](../results/day4/lane_changes.png) | Rear axle trajectories over the reference path, signed errors and held steering angles. Dots mark each run’s peak absolute error. |
+| [arc_axles.csv](../results/day4/arc_axles.csv) and [axle offsets](../results/day4/arc_axles.png) | Mean signed error and RMSE in the middle third of the circular turn. The front point lies one wheelbase ahead of the rear axle along the recorded heading. Both axles use samples selected by rear axle progress. |
+
+[plot_day4.py](../plot_day4.py) rebuilds the comparison tables and figures from the saved trials. The [comparison tests](../test_day4.py) check pairing, the distance denominator, the final partial interval and axle geometry.
+
+```powershell
+.\.venv\Scripts\python.exe .\plot_day4.py
 .\.venv\Scripts\python.exe -m unittest -q
 ```
+
+### Simulation and sensitivity checks
 
 [run_day3.py](../run_day3.py) generates the roads and evaluates five candidates per controller at two speeds on a separate practice road. The score adds rear axle RMSE divided by 0.10 m to mean absolute steering rate divided by 10°/s. The two speeds carry equal weight. A candidate must finish both runs. The lowest average score wins, with the smaller value breaking ties. The runner checks both winners against the [locked parameters](../bend_study.json) before running the 12 formal trials.
 
