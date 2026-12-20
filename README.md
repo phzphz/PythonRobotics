@@ -84,6 +84,6 @@ The [36 m straight](run_day2.py) uses a [fixed 2.3 m lookahead](results/day2/con
 
 ## Reproducibility and sources
 
-[Study runner](run_study.py) · [Comparison code](compare_bends.py) · [Model tests](test_day2.py) · [Bend tests](test_day3.py) · [Comparison tests](test_day4.py) · [Curvature experiment](curvature_study.py) · [Curvature tests](test_day5.py) · [Original example trajectories](results/day1/overview.png)
+[Study runner](run_study.py) · [Comparison code](compare_bends.py) · [CV project description](docs/cv-project-description.en.md) · [Model tests](test_day2.py) · [Bend tests](test_day3.py) · [Comparison tests](test_day4.py) · [Curvature experiment](curvature_study.py) · [Curvature tests](test_day5.py) · [Original example trajectories](results/day1/overview.png)
 
 [phzphz/PythonRobotics](https://github.com/phzphz/PythonRobotics) builds on [PythonRobotics by Atsushi Sakai and contributors](https://github.com/AtsushiSakai/PythonRobotics/tree/ef64608ceb0012f2a0b3d532fddc80243e807cfa) with a shared vehicle model, a common finish line and tests for both controllers. The [source manifest](third_party/source.json) lists the original examples and supporting modules distributed under the [upstream MIT licence](third_party/PythonRobotics/LICENSE).

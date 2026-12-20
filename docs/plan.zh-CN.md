@@ -151,3 +151,5 @@ Pure Pursuit 朝车辆前方的目标点转向。曲率增加时，较短的前�
 [六组配对结果](../results/day5/comparisons.csv) · [增益选择记录](../results/day5/practice.csv) · [初步扫描](../results/day5/pilot.csv) · [逐帧记录](../results/day5/frames/) · [前视距离记录](../results/day5/lookahead.csv) · [参数](../day5_study.json) · [程序](../curvature_study.py) · [测试](../test_day5.py)
 
 [实验配置](../bend_study.json) · [道路生成](../roads.py) · [正式实验](../run_day3.py) · [敏感性分析](../sensitivity.py) · [配对分析](../compare_bends.py) · [绘图](../plot_day4.py) · [测试](../test_day4.py)
+
+[英文简历项目描述](cv-project-description.en.md) · [一键复现](reproduction.md) · [GitHub 项目主页](https://github.com/phzphz/PythonRobotics)
