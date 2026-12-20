@@ -14,7 +14,7 @@ py -3.13 -m venv .venv
 
 ## Bend experiments
 
-The [study runner](../run_study.py) reproduces calibration, all 12 trials, the three road plots, the comparison tables and the 36 sensitivity checks in one command. It regenerates the published files in [results/day3](../results/day3/) and [results/day4](../results/day4/).
+The [study runner](../run_study.py) reproduces calibration, all 12 baseline trials, the three road plots, the comparison tables, 36 integration checks and six curvature-adaptive trials in one command. It regenerates the published files in [results/day3](../results/day3/), [results/day4](../results/day4/) and [results/day5](../results/day5/).
 
 ```powershell
 .\.venv\Scripts\python.exe .\run_study.py
@@ -35,6 +35,22 @@ The [analysis](../compare_bends.py) pairs completed runs by road and speed. It c
 .\.venv\Scripts\python.exe .\plot_day4.py
 .\.venv\Scripts\python.exe -m unittest -q
 ```
+
+## Curvature-adaptive lookahead
+
+The [curvature study](../curvature_study.py) keeps the original controller, bicycle, roads, time step and rear axle score. Its road adapter changes only the preview distance. The nominal distance is `L0 = 1 + 0.1*v` m. At rear axle progress `s`, linearly interpolate the road curvature `kappa(s)` and use `L(s) = max(Lmin, L0 / (1 + g*abs(kappa(s))))`, with `Lmin = max(0.7 m, 2*v*dt)`. The initial screening sweep uses a fixed 0.7 m minimum. The final sweep uses the speed-dependent minimum and the same practice-road score as the previous calibration, RMSE divided by 0.10 m plus mean absolute steering rate divided by 10°/s. Each gain must finish both 3 and 6 m/s practice runs. The lower score wins, with the smaller gain breaking ties. The script checks the selected 16 m gain against the locked configuration before evaluating held-out roads.
+
+| Output | Contents |
+|---|---|
+| [pilot.csv](../results/day5/pilot.csv) | Eighteen runs from nine candidate gains, with a 0.7 m minimum lookahead. |
+| [practice.csv](../results/day5/practice.csv) and [selected.json](../results/day5/selected.json) | Twenty-two runs from eleven gains and the selected gain. |
+| [summary.csv](../results/day5/summary.csv) and [comparisons.csv](../results/day5/comparisons.csv) | Six adaptive trials and a paired recomputation from the saved baseline and adaptive frames. |
+| [frames/](../results/day5/frames/) and [lookahead.csv](../results/day5/lookahead.csv) | Rear axle positions, steering and the distance requested by the adaptive rule at each control update. |
+| [overview.png](../results/day5/overview.png), [calibration.png](../results/day5/calibration.png) and [lane changes](../results/day5/lane_changes_6mps.png) | Accuracy, steering rate, both practice sweeps and the detailed 6 m/s lane-change trial. |
+
+[plot_day5.py](../plot_day5.py) regenerates the figures from saved baseline and adaptive frames. The [day-five tests](../test_day5.py) check that zero gain reproduces the baseline exactly, curvature sign does not change the preview distance, the speed-dependent floor and both practice and held-out runs.
+
+The report includes a pilot at the original distance floor. It documents the large increase in 6 m/s arc steering rate and motivates the final two-control-interval floor. This protocol change and both sets of practice scores remain in the CSVs.
 
 ### Simulation and sensitivity checks
 

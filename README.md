@@ -30,6 +30,31 @@ The front and rear axles follow different radii through a turn. Pure Pursuit sel
 
 The [axle comparison](results/day4/arc_axles.csv) uses the same timestamps for both axles within each run. The chart shows the direction of the mean offset. All six full runs per controller use rear axle RMSE for scoring.
 
+## Curvature-adaptive lookahead
+
+The [extra experiment](day5_study.json) changes Pure Pursuit's preview distance in response to local path curvature. The fixed baseline uses `L0 = 1.0 + 0.1*v` metres. The adaptive distance is `L = max(Lmin, L0 / (1 + g*abs(kappa)))`, where `kappa` is linearly interpolated at the rear axle's projected path position and the selected gain is `g = 16 m`. The lower bound is `Lmin = max(0.7 m, 2*v*dt)`, or 0.7 m at 3 m/s and 1.2 m at 6 m/s. The controller, roads, bicycle model, 0.1 s update rate and rear axle scoring stay the same. A gain of zero reproduces the baseline exactly.
+
+An initial sweep with a fixed 0.7 m floor chose the largest trial gain and increased steering rate by about 250% on the 6 m/s arc. The final sweep uses a minimum of two control intervals of travel. It selected 16 m on the separate practice road using both speeds and the established score, RMSE divided by 0.10 m plus steering rate divided by 10°/s. The [pilot](results/day5/pilot.csv) and [final practice runs](results/day5/practice.csv) record both sweeps.
+
+Pure Pursuit steers toward a point ahead of the rear axle. A fixed lookahead leaves the target distance unchanged as the road curvature changes. The adaptive rule moves that target closer in the turns. This reduces rear axle error in these six tests, while four tests also show a higher steering rate. The 6 m/s lane-change plot shows both the tighter path match and quicker angle changes.
+
+| Road | Speed | Fixed RMSE | Adaptive RMSE | Steering-rate change |
+|---|---:|---:|---:|---:|
+| Arc | 3 m/s | 0.87 cm | 0.46 cm | +39.6% |
+| Arc | 6 m/s | 2.10 cm | 1.58 cm | +12.3% |
+| S-bend | 3 m/s | 0.75 cm | 0.41 cm | −0.5% |
+| S-bend | 6 m/s | 1.82 cm | 1.36 cm | −1.0% |
+| Lane changes | 3 m/s | 0.86 cm | 0.45 cm | +4.4% |
+| Lane changes | 6 m/s | 2.06 cm | 1.54 cm | +9.0% |
+
+![Root mean square rear axle error and mean absolute steering rate across all six baseline, adaptive and Stanley runs.](results/day5/overview.png)
+
+The adaptive controller reduced rear axle RMSE in all six held-out tests, by **24.9–47.8%**. Its steering rate decreased slightly on the S-bend and increased on the other four tests. On the 3 m/s arc, the relative increase looks large because the baseline rate is small, rising by 0.59°/s from 1.48 to 2.07°/s. These results show an accuracy-versus-steering-activity trade-off in this noise-free bicycle model. They do not establish performance with tyre slip, actuator delay or measured vehicle data.
+
+The plots of [gain calibration](results/day5/calibration.png) and [6 m/s lane changes](results/day5/lane_changes_6mps.png) show how the setting changes and what it does to the path error, wheel angle and lookahead distance.
+
+[Six comparisons](results/day5/comparisons.csv) · [Every adaptive pose](results/day5/frames/) · [Lookahead traces](results/day5/lookahead.csv) · [Reproduction method](docs/reproduction.md#curvature-adaptive-lookahead)
+
 ## Recovery from a lateral offset
 
 At 3 m/s, the car started one metre to the left of a straight path. With Pure Pursuit, it overshot the centreline by **6.56 cm** and settled within 5 cm of the line in **2.8 s**. With Stanley, it took **7.2 s** to settle and never crossed the line.
@@ -59,6 +84,6 @@ The [36 m straight](run_day2.py) uses a [fixed 2.3 m lookahead](results/day2/con
 
 ## Reproducibility and sources
 
-[Study runner](run_study.py) · [Comparison code](compare_bends.py) · [Model tests](test_day2.py) · [Bend tests](test_day3.py) · [Comparison tests](test_day4.py) · [Original example trajectories](results/day1/overview.png)
+[Study runner](run_study.py) · [Comparison code](compare_bends.py) · [Model tests](test_day2.py) · [Bend tests](test_day3.py) · [Comparison tests](test_day4.py) · [Curvature experiment](curvature_study.py) · [Curvature tests](test_day5.py) · [Original example trajectories](results/day1/overview.png)
 
 [phzphz/PythonRobotics](https://github.com/phzphz/PythonRobotics) builds on [PythonRobotics by Atsushi Sakai and contributors](https://github.com/AtsushiSakai/PythonRobotics/tree/ef64608ceb0012f2a0b3d532fddc80243e807cfa) with a shared vehicle model, a common finish line and tests for both controllers. The [source manifest](third_party/source.json) lists the original examples and supporting modules distributed under the [upstream MIT licence](third_party/PythonRobotics/LICENSE).
